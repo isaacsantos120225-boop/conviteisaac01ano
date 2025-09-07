@@ -1,0 +1,502 @@
+/* --- Google Fonts --- */
+@import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Poppins:wght@400;600;700&display=swap');
+
+/* --- CSS Variables --- */
+:root {
+    --font-title: 'Luckiest Guy', cursive;
+    --font-body: 'Poppins', sans-serif;
+    --color-primary: #f5a623; /* Orange */
+    --color-secondary: #d0021b; /* Red */
+    --color-text: #4a4a4a;
+    --color-bg: #fdf6e3;
+    --color-card-bg: rgba(255, 255, 255, 0.9);
+    --color-green: #4CAF50;
+    --shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Basic Reset & Setup --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    background: url('background.png') no-repeat center center fixed;
+    background-size: cover;
+    color: var(--color-text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- Splash Screen --- */
+#splash-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    z-index: 1000;
+    transition: opacity 0.5s ease-out;
+}
+
+#splash-screen h1 {
+    font-family: var(--font-title);
+    font-size: 2.5rem;
+    color: var(--color-primary);
+    text-shadow: 2px 2px #fff, 4px 4px rgba(0,0,0,0.1);
+    animation: bounce 2s infinite;
+}
+
+.splash-simba {
+    width: 150px;
+    margin-bottom: 20px;
+}
+
+.leaves-splash-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+}
+.leaves-splash-bottom img {
+    width: 40%;
+    max-width: 200px;
+}
+
+/* --- Main Invitation Container --- */
+#invitation-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+#card {
+    background: var(--color-card-bg);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 30px;
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+    position: relative;
+    margin-top: 20px; /* Space for Simba */
+    border: 5px solid #E48D23;
+    animation: slideInUp 0.8s ease-out forwards;
+}
+
+/* --- Character Images --- */
+#simba {
+    width: 130px;
+    display: block;
+    margin: -100px auto 0 auto;
+    animation: sway 3s ease-in-out infinite alternate;
+    position: relative;
+    z-index: 1;
+}
+
+#timon-pumbaa {
+    position: absolute;
+    bottom: -60px;
+    right: -30px;
+    width: 120px;
+    transform: rotate(10deg);
+    animation: sway 3.5s ease-in-out infinite reverse;
+}
+
+/* --- Card Content --- */
+header h1 {
+    font-family: var(--font-title);
+    font-size: 4rem;
+    color: var(--color-primary);
+    text-shadow: 3px 3px rgba(0,0,0,0.1);
+    line-height: 1;
+}
+
+header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-top: -10px;
+}
+
+.intro-text p {
+    font-size: 1.1rem;
+    margin: 20px 0;
+    font-weight: 600;
+}
+
+.details {
+    margin: 30px 0;
+    text-align: left;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.detail-item .icon {
+    font-size: 2rem;
+    margin-right: 15px;
+}
+
+.detail-item h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.detail-item p {
+    margin: 0;
+    font-size: 0.95rem;
+}
+.address {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+/* --- Buttons --- */
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.action-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+.action-button img {
+    width: 20px;
+    height: 20px;
+}
+
+.action-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+.action-button:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+.action-button.primary {
+    background-color: var(--color-green);
+    color: white;
+}
+
+.action-button.secondary {
+    background-color: var(--color-secondary);
+    color: white;
+}
+
+#map-button {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.rsvp-note {
+    margin-top: 20px;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+/* --- Music & Admin Controls --- */
+#music-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.8);
+    border: none;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 500;
+}
+#music-toggle img {
+    width: 24px;
+    height: 24px;
+}
+
+#admin-trigger {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    opacity: 0.5;
+    z-index: 500;
+    transition: opacity 0.3s;
+}
+#admin-trigger:hover {
+    opacity: 1;
+}
+
+/* --- Modals --- */
+#modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1001;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+#modal-backdrop:not(.hidden) {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+}
+#modal-backdrop:not(.hidden) .modal {
+    transform: scale(1);
+}
+
+.modal h2 {
+    font-family: var(--font-title);
+    color: var(--color-primary);
+    margin-bottom: 15px;
+}
+
+.modal p {
+    margin-bottom: 20px;
+}
+
+.modal input, .modal label {
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+}
+.modal input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.modal-button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--color-green);
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.2s;
+}
+.modal-button:hover {
+    background-color: #45a049;
+}
+
+.modal-close-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #eee;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* --- Admin Panel --- */
+#admin-modal .tabs {
+    display: flex;
+    margin-bottom: 15px;
+}
+.tab-button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: #f0f0f0;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    font-weight: 600;
+}
+.tab-button.active {
+    background: var(--color-primary);
+    color: white;
+}
+.tab-content {
+    display: none;
+}
+.tab-content.active {
+    display: block;
+}
+#admin-modal ul {
+    list-style-type: none;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+#admin-modal li {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+#admin-modal li:last-child {
+    border-bottom: none;
+}
+.delete-entry {
+    background: var(--color-secondary);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.admin-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+#print-list-button {
+    background-color: #007BFF;
+}
+#export-whatsapp-button {
+    background-color: #25D366;
+}
+
+#success-modal p {
+    white-space: pre-wrap;
+    text-align: center;
+    font-size: 1rem;
+}
+#success-modal h2 { text-align: center; }
+
+/* --- Utility Classes --- */
+.hidden {
+    display: none !important;
+}
+
+/* --- Keyframe Animations --- */
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-20px); }
+    60% { transform: translateY(-10px); }
+}
+
+@keyframes sway {
+    from {
+        transform: rotate(-4deg);
+    }
+    to {
+        transform: rotate(4deg);
+    }
+}
+#timon-pumbaa {
+    animation-name: sway-reverse;
+}
+@keyframes sway-reverse {
+    0% { transform: rotate(10deg); }
+    50% { transform: rotate(-5deg); }
+    100% { transform: rotate(10deg); }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 480px) {
+    #card {
+        padding: 20px;
+        margin-top: 60px;
+    }
+    header h1 {
+        font-size: 3rem;
+    }
+    header h2 {
+        font-size: 1.2rem;
+    }
+    #simba {
+        width: 120px;
+        margin: -110px auto 0 auto;
+    }
+    #timon-pumbaa {
+        width: 100px;
+        bottom: -50px;
+        right: -20px;
+    }
+    #music-toggle {
+        top: 10px;
+        right: 10px;
+    }
+}

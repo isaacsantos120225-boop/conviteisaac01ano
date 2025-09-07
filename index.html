@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convite | O 1º Reinado de Isaac</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+</head>
+<body>
+
+    <audio id="theme-music" loop>
+        <source src="rei-leao.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="splash-screen">
+        <img src="simba-head.png" alt="Simba" class="splash-simba">
+        <h1>Toque para abrir o convite</h1>
+        <div class="leaves-splash-bottom">
+            <img src="leaves_bottom_left.png" alt="Folhas">
+            <img src="leaves_bottom_right.png" alt="Folhas">
+        </div>
+    </div>
+
+    <div id="invitation-container" class="hidden">
+        <main id="card">
+            <img src="timon_pumbaa.png" alt="Timão e Pumba" id="timon-pumbaa">
+            
+            <header>
+                <img src="simba_main.png" alt="Simba" id="simba">
+                <h1>Isaac</h1>
+                <h2>faz 1 aninho!</h2>
+            </header>
+
+            <section class="intro-text">
+                <p>Uma grande aventura nos espera, e convidamos você para comemorar o primeiro reinado do nosso pequeno leão!</p>
+            </section>
+
+            <section class="details">
+                <div class="detail-item">
+                    <span class="icon">🗓️</span>
+                    <div>
+                        <h3>Data</h3>
+                        <p>28 de Fevereiro de 2026</p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <span class="icon">🕔</span>
+                    <div>
+                        <h3>Horário</h3>
+                        <p>a partir das 19:00</p>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <span class="icon">📍</span>
+                    <div>
+                        <h3>Local</h3>
+                        <p>Salão Simão Kids</p>
+                        <p class="address">R. Gonçalves Gato, 29 - Centro, Belford Roxo - RJ</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="buttons">
+                <button id="map-button" class="action-button">
+                    <img src="map_icon.png" alt="Ícone de Mapa"> Ver no mapa
+                </button>
+                <button id="confirm-button" class="action-button primary">
+                    <img src="check_icon.png" alt="Ícone de Check"> Confirmar Presença
+                </button>
+                <button id="decline-button" class="action-button secondary">
+                    <img src="cross_icon.png" alt="Ícone de X"> Não Poderei Ir
+                </button>
+            </div>
+
+            <section class="rsvp-note">
+                <p>É indispensável a confirmação da presença até o dia <strong>10/02/2026</strong>.</p>
+            </section>
+        </main>
+        
+        <button id="music-toggle">
+            <img src="sound_on.png" alt="Ligar som">
+        </button>
+        <div id="admin-trigger">👑</div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-backdrop" class="hidden">
+        <!-- Confirmation Modal -->
+        <div id="confirm-modal" class="modal hidden">
+            <h2>Confirmar Presença</h2>
+            <p>Ficamos felizes com seu interesse! Por favor, preencha os dados abaixo.</p>
+            <input type="text" id="guest-name-confirm" placeholder="Digite seu nome completo" required>
+            <label for="guest-count">Convidados (contando com você):</label>
+            <input type="number" id="guest-count" value="1" min="1" max="10">
+            <button id="submit-confirmation" class="modal-button">Enviar Confirmação</button>
+            <button class="modal-close-button">X</button>
+        </div>
+
+        <!-- Decline Modal -->
+        <div id="decline-modal" class="modal hidden">
+            <h2>Que pena!</h2>
+            <p>Sentiremos sua falta! Por favor, informe seu nome para registrarmos sua ausência.</p>
+            <input type="text" id="guest-name-decline" placeholder="Digite seu nome completo" required>
+            <button id="submit-decline" class="modal-button">Enviar</button>
+            <button class="modal-close-button">X</button>
+        </div>
+        
+        <!-- Success Modal -->
+        <div id="success-modal" class="modal hidden">
+             <button class="modal-close-button">X</button>
+            <div id="success-message-content"></div>
+        </div>
+        
+        <!-- Admin Panel Modal -->
+        <div id="admin-modal" class="modal hidden">
+            <button class="modal-close-button admin-close">X</button>
+            <h2>Painel Administrativo</h2>
+            <div class="tabs">
+                <button class="tab-button active" data-tab="confirmed-tab">Confirmados</button>
+                <button class="tab-button" data-tab="declined-tab">Ausentes</button>
+            </div>
+            
+            <div id="confirmed-tab" class="tab-content active">
+                <h3>Lista de Confirmados</h3>
+                <p>Total de convidados: <strong id="confirmed-total-guests">0</strong> | Total de pessoas: <strong id="confirmed-total-people">0</strong></p>
+                <ul id="confirmed-list"></ul>
+            </div>
+
+            <div id="declined-tab" class="tab-content">
+                <h3>Lista de Ausentes</h3>
+                <p>Total: <strong id="declined-total">0</strong></p>
+                <ul id="declined-list"></ul>
+            </div>
+
+            <div class="admin-actions">
+                <button id="print-list-button" class="modal-button">Imprimir Lista</button>
+                <button id="export-whatsapp-button" class="modal-button">Exportar p/ WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "canvas-confetti": "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.module.mjs"
+        }
+    }
+    </script>
+    <script src="script.js" type="module"></script>
+</body>
+</html>
