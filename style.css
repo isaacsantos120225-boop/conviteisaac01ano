@@ -331,6 +331,37 @@ header h2 {
     font-size: 1rem;
 }
 
+/* --- Guest Details in Modal --- */
+#guest-details-container {
+    margin-top: 15px;
+    max-height: 25vh;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+.guest-entry {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+.guest-entry h4 {
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: var(--color-primary);
+}
+.guest-entry .guest-name { margin-bottom: 8px; }
+.guest-entry .guest-type {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: white;
+    margin-bottom: 8px;
+}
+.guest-entry .guest-age {
+    width: 100%;
+}
+
 .modal-button {
     width: 100%;
     padding: 12px;
@@ -400,10 +431,28 @@ header h2 {
     border-bottom: 1px solid #eee;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
+    flex-direction: column;
 }
 #admin-modal li:last-child {
     border-bottom: none;
+}
+#admin-modal li .guest-main-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-weight: bold;
+}
+#admin-modal li .guest-details-list {
+    list-style-type: disc;
+    padding-left: 20px;
+    margin-top: 5px;
+    font-size: 0.9em;
+    width: 100%;
+    border: none;
+    max-height: none;
+    overflow-y: visible;
 }
 .delete-entry {
     background: var(--color-secondary);

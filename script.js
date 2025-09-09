@@ -21,6 +21,11 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const adminTrigger = document.getElementById('admin-trigger');
 
+    // Confirmation Modal specific elements
+    const guestCountInput = document.getElementById('guest-count');
+    const mainGuestNameInput = document.getElementById('main-guest-name');
+    const guestDetailsContainer = document.getElementById('guest-details-container');
+
     // --- Sound Effects ---
     const audioContext = new (window.AudioContext || window.webkitAudioContext)();
     let clickSoundBuffer, confirmSoundBuffer;
@@ -58,7 +63,10 @@ document.addEventListener('DOMContentLoaded', () => {
     mapButton.addEventListener('click', openMap);
     
     // Event listeners for modals
-    confirmButton.addEventListener('click', () => openModal(confirmModal));
+    confirmButton.addEventListener('click', () => {
+        openModal(confirmModal);
+        generateGuestFields(); // Initial generation
+    });
     declineButton.addEventListener('click', () => openModal(declineModal));
     adminTrigger.addEventListener('click', promptAdminLogin);
 
@@ -74,6 +82,39 @@ document.addEventListener('DOMContentLoaded', () => {
             closeAllModals();
         }
     });
+
+    // --- Guest Confirmation Logic ---
+    guestCountInput.addEventListener('input', generateGuestFields);
+
+    function generateGuestFields() {
+        const count = parseInt(guestCountInput.value, 10) || 0;
+        guestDetailsContainer.innerHTML = '';
+        if (count > 0) {
+            let fieldsHTML = '';
+            for (let i = 1; i <= count; i++) {
+                fieldsHTML += `
+                    <div class="guest-entry" data-guest-index="${i}">
+                        <h4>Convidado ${i}</h4>
+                        <input type="text" class="guest-name" placeholder="Nome do convidado" required>
+                        <select class="guest-type">
+                            <option value="adult" selected>Adulto</option>
+                            <option value="child">Criança</option>
+                        </select>
+                        <input type="number" class="guest-age" placeholder="Idade da criança" min="0" style="display: none;">
+                    </div>
+                `;
+            }
+            guestDetailsContainer.innerHTML = fieldsHTML;
+
+            // Add event listeners for new fields
+            guestDetailsContainer.querySelectorAll('.guest-type').forEach(select => {
+                select.addEventListener('change', (e) => {
+                    const ageInput = e.target.closest('.guest-entry').querySelector('.guest-age');
+                    ageInput.style.display = e.target.value === 'child' ? 'block' : 'none';
+                });
+            });
+        }
+    }
 
     // --- Core Functions ---
     function openInvitation() {
@@ -139,21 +180,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- RSVP Handling ---
     function handleConfirmation() {
-        const nameInput = document.getElementById('guest-name-confirm');
-        const countInput = document.getElementById('guest-count');
-        const name = nameInput.value.trim();
-        const count = parseInt(countInput.value, 10);
-
-        if (!name) {
+        const mainGuestName = mainGuestNameInput.value.trim();
+        if (!mainGuestName) {
             alert('Por favor, digite seu nome.');
+            mainGuestNameInput.focus();
             return;
         }
 
+        const guestEntries = guestDetailsContainer.querySelectorAll('.guest-entry');
+        const guests = [];
+        let allValid = true;
+
+        guestEntries.forEach(entry => {
+            const nameInput = entry.querySelector('.guest-name');
+            const typeSelect = entry.querySelector('.guest-type');
+            const ageInput = entry.querySelector('.guest-age');
+
+            const name = nameInput.value.trim();
+            const type = typeSelect.value;
+            const age = type === 'child' ? ageInput.value : null;
+
+            if (!name) {
+                alert('Por favor, preencha o nome de todos os convidados.');
+                nameInput.focus();
+                allValid = false;
+                return;
+            }
+            if (type === 'child' && (!age || parseInt(age, 10) < 0)) {
+                alert('Por favor, preencha uma idade válida para todas as crianças.');
+                ageInput.focus();
+                allValid = false;
+                return;
+            }
+            guests.push({ name, type, age });
+        });
+
+        if (!allValid) return;
+
         const guestData = getGuestData();
-        guestData.confirmed.push({ name, count, date: new Date().toISOString() });
+        const confirmationData = {
+            primaryGuestName: mainGuestName,
+            guests: guests,
+            date: new Date().toISOString()
+        };
+        guestData.confirmed.push(confirmationData);
         saveGuestData(guestData);
 
-        const message = `🎉 Confirmação de Presença!\n\n*Nome:* ${name}\n*Quantidade de Pessoas:* ${count}\n\nPresença confirmada para o 1º aninho do Isaac!`;
+        // Build WhatsApp message
+        let message = `🎉 Confirmação de Presença!\n\n`;
+        message += `*Confirmado por:* ${mainGuestName}\n`;
+        message += `*Total de Pessoas:* ${guests.length}\n\n`;
+        message += `*Lista de Convidados:*\n`;
+        guests.forEach(g => {
+            message += `- ${g.name} (${g.type === 'child' ? `Criança, ${g.age} anos` : 'Adulto'})\n`;
+        });
+        message += `\nPresença confirmada para o 1º aninho do Isaac!`;
+        
         sendWhatsAppMessage(message);
 
         closeModal(confirmModal);
@@ -162,8 +244,9 @@ document.addEventListener('DOMContentLoaded', () => {
         playSound(confirmSoundBuffer);
         triggerConfetti();
         
-        nameInput.value = '';
-        countInput.value = '1';
+        mainGuestNameInput.value = '';
+        guestCountInput.value = '1';
+        generateGuestFields();
     }
 
     function handleDecline() {
@@ -266,11 +349,24 @@ Isaac e família</p>
 
         confirmedList.innerHTML = '';
         let totalPeople = 0;
-        guestData.confirmed.forEach((guest, index) => {
+        guestData.confirmed.forEach((entry, index) => {
             const li = document.createElement('li');
-            li.innerHTML = `<span>${guest.name} (${guest.count} pessoa${guest.count > 1 ? 's' : ''})</span> <button class="delete-entry" data-type="confirmed" data-index="${index}">X</button>`;
+            
+            let guestDetailsHTML = '<ul class="guest-details-list">';
+            entry.guests.forEach(guest => {
+                guestDetailsHTML += `<li>${guest.name} (${guest.type === 'child' ? `Criança, ${guest.age} anos` : 'Adulto'})</li>`;
+            });
+            guestDetailsHTML += '</ul>';
+
+            li.innerHTML = `
+                <div class="guest-main-info">
+                    <span>${entry.primaryGuestName} (${entry.guests.length} pessoa${entry.guests.length > 1 ? 's' : ''})</span> 
+                    <button class="delete-entry" data-type="confirmed" data-index="${index}">X</button>
+                </div>
+                ${guestDetailsHTML}
+            `;
             confirmedList.appendChild(li);
-            totalPeople += guest.count;
+            totalPeople += entry.guests.length;
         });
         document.getElementById('confirmed-total-guests').textContent = guestData.confirmed.length;
         document.getElementById('confirmed-total-people').textContent = totalPeople;
@@ -316,7 +412,7 @@ Isaac e família</p>
         const confirmedListContent = document.getElementById('confirmed-tab').innerHTML;
         const printWindow = window.open('', '', 'height=600,width=800');
         printWindow.document.write('<html><head><title>Lista de Convidados</title>');
-        printWindow.document.write('<style>body{font-family:sans-serif;} li{padding: 5px;}</style>');
+        printWindow.document.write('<style>body{font-family:sans-serif;} li{padding: 5px;} ul{padding-left: 20px; margin-top: 0;} .guest-main-info{font-weight: bold; list-style-type: none;} .guest-details-list{ font-weight: normal; }</style>');
         printWindow.document.write('</head><body>');
         printWindow.document.write(confirmedListContent);
         printWindow.document.write('</body></html>');
@@ -326,10 +422,17 @@ Isaac e família</p>
 
     document.getElementById('export-whatsapp-button').addEventListener('click', () => {
         const guestData = getGuestData();
+        let totalPeople = guestData.confirmed.reduce((acc, entry) => acc + entry.guests.length, 0);
+        
         let message = `*Lista de Presença - Aniversário Isaac* 🦁\n\n`;
-        message += `*CONFIRMADOS:* (${guestData.confirmed.length} convites / ${guestData.confirmed.reduce((acc, g) => acc + g.count, 0)} pessoas)\n`;
-        guestData.confirmed.forEach(guest => {
-            message += `- ${guest.name} (${guest.count} pessoa${guest.count > 1 ? 's' : ''})\n`;
+        message += `*CONFIRMADOS:* (${guestData.confirmed.length} convites / ${totalPeople} pessoas)\n\n`;
+        
+        guestData.confirmed.forEach(entry => {
+            message += `*Confirmado por: ${entry.primaryGuestName} (${entry.guests.length}p)*\n`;
+            entry.guests.forEach(guest => {
+                message += `- ${guest.name} (${guest.type === 'child' ? `Criança, ${guest.age}a` : 'Adulto'})\n`;
+            });
+            message += `\n`;
         });
         
         const url = `https://api.whatsapp.com/send?phone=5521993152764&text=${encodeURIComponent(message)}`;
